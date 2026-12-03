@@ -39,18 +39,17 @@ export default function Page() {
               that stay simple, and UIs that feel good.
             </p>
             <p>
-              Right now I&apos;m building{" "}
               <Link
                 href="https://moi.computer/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="moi computer"
-                className="mr-[0.08em] no-underline"
+                className="no-underline"
               >
                 <MoiLogo className="inline-block h-[0.84em] w-auto align-baseline" />
-              </Link>
-              . It&apos;s a collaborative computer for people and their AI agents: a malleable
-              workspace for creating personal software.
+              </Link>{" "}
+              is my focus right now. It&apos;s a collaborative computer for people and their AI
+              agents, a malleable workspace for creating personal software.
             </p>
             <p>
               Before that, I co-founded{" "}
