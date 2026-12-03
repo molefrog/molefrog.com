@@ -44,7 +44,7 @@ export default function Page() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="moi computer"
-                className="no-underline"
+                className="text-ds-gray-600 no-underline"
               >
                 <MoiLogo className="inline-block h-[0.84em] w-auto align-baseline" />
               </Link>{" "}
