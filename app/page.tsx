@@ -14,6 +14,7 @@ import resumeBuilderVideo from "@/public/showcase/resume-io-builder.mp4";
 
 import MINI_MAP_ITEMS, { getImageUrl } from "@/content/mini-map";
 import ExpandInline from "@/components/ExpandInline";
+import { MoiLogo } from "@/components/MoiLogo";
 
 export const metadata: Metadata = {
   alternates: {
@@ -34,8 +35,44 @@ export default function Page() {
         <div className="text-ds-gray-800 text-base/relaxed md:text-ds-base/relaxed mb-14 md:mb-16">
           <div className="[&_p]:my-5">
             <p>
-              I&apos;m a design-minded engineer and founder based in Copenhagen. I care about
-              systems that scale, tools that stay simple, and UIs that feel good.
+              I&apos;m a design-minded engineer and founder. I care about systems that scale, tools
+              that stay simple, and UIs that feel good.
+            </p>
+            <p>
+              <Link
+                href="https://moi.computer/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="moi computer"
+                className="text-ds-gray-600 no-underline"
+              >
+                <MoiLogo className="inline-block h-[0.84em] w-auto align-baseline" />
+              </Link>{" "}
+              is my focus right now. It&apos;s a collaborative computer for people and their AI
+              agents, a malleable workspace for creating personal software.
+            </p>
+            <p>
+              Before that, I co-founded{" "}
+              <Showcase media={{ image: "/screenshot/fira", aspectRatio: 1400 / 860 }}>
+                <Link href="https://firaresearch.com" className="solid-link">
+                  Fira (YC W25)
+                </Link>
+              </Showcase>
+              , an agentic AI analyst for financial research, and{" "}
+              <Showcase media={{ video: resumeBuilderVideo, aspectRatio: 1200 / 768 }}>
+                <Link className="solid-link" href="https://resume.io">
+                  resume.io
+                </Link>
+              </Showcase>
+              , which I led through scaling and acquisition.
+              {/* TODO: add back interactive storytelling with new preview
+              , and{" "}
+              <Showcase media={{ video: domikLtdVideo, aspectRatio: 1460 / 1080 }}>
+                <Link className="solid-link" href="https://domik.ltd/story">
+                  interactive storytelling
+                </Link>
+              </Showcase>
+              */}
             </p>
             <p>
               For over 15 years I&apos;ve been writing code professionally. I maintain{" "}
@@ -82,30 +119,6 @@ export default function Page() {
                 expandBy={3}
                 displayFirst={6}
               />
-            </p>
-            <p>
-              Previously, I co-founded{" "}
-              <Showcase media={{ video: resumeBuilderVideo, aspectRatio: 1200 / 768 }}>
-                <Link className="solid-link" href="https://resume.io">
-                  resume.io
-                </Link>
-              </Showcase>{" "}
-              and led it through scaling and acquisition. More recently, co-founded{" "}
-              <Showcase media={{ image: "/screenshot/fira", aspectRatio: 1400 / 860 }}>
-                <Link href="https://firaresearch.com" className="solid-link">
-                  Fira (YC W25)
-                </Link>
-              </Showcase>
-              , an agentic AI analyst for financial research. Now I&apos;m exploring collaborative
-              software and agentic tooling and building something new.
-              {/* TODO: add back interactive storytelling with new preview
-              , and{" "}
-              <Showcase media={{ video: domikLtdVideo, aspectRatio: 1460 / 1080 }}>
-                <Link className="solid-link" href="https://domik.ltd/story">
-                  interactive storytelling
-                </Link>
-              </Showcase>
-              */}
             </p>
             <p>
               Principles: I believe constraints unlock creativity. Interactivity and collaboration

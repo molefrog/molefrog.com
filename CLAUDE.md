@@ -12,6 +12,16 @@ Public repo: https://github.com/molefrog/molefrog.com — use `gh` CLI to check 
 
 **DO NOT run `bun run build` - it breaks the dev server. Use `bun dev` for development.**
 
+# How to Develop
+1. `bun install` - install dependencies.
+2. Decrypt the licensed fonts (see "Claude Web Setup" below, or `bun run decrypt-fonts` locally). Without them the serif and mono fonts fall back.
+3. `bun dev` - dev server on http://localhost:3000. Check UI changes there (e.g. with Playwright screenshots) before committing.
+4. `bun lint` before pushing.
+
+**Lockfile:** Cloudflare Workers Builds installs with `bun install --frozen-lockfile`, so the deploy fails if `bun.lock` is out of date. If `bun install` changes `bun.lock`, commit it.
+
+**Checking a production build:** don't build in the working tree. Copy the repo elsewhere (without `.next`, `out`, `node_modules`), then run `bun install --frozen-lockfile && bun --bun run build` there.
+
 # Claude Web Setup
 When running in Claude Code on the web, decrypt the licensed fonts before starting the dev server. The `AGE_KEY` env var is available in the environment.
 
