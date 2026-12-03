@@ -78,7 +78,6 @@
     "protocol-buffers-schema": "^3.6.1"
   },
   "devDependencies": {
-    "@cloudflare/puppeteer": "^1.1.0",
     "@cloudflare/workers-types": "^4.20260511.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.19.19",

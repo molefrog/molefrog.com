@@ -1,157 +1,140 @@
-import puppeteer, { Browser } from "@cloudflare/puppeteer";
 import { Context } from "hono";
-import { HonoEnv } from "../types";
+import { BrowserRun, HonoEnv } from "../types";
 
 const REVALIDATION_TIME = 60 * 60 * 1000; // 1 hour
+const LOCK_TTL = 120; // seconds, how long one refresh keeps others from starting
+const KEY_PREFIX = "screenshot:v2:";
 
-type AllowedWebsites = "github" | "fira" | "ficus";
+type Target = {
+  url: string;
+  // wait for this element before capturing
+  waitFor?: string;
+  // extra CSS injected into the page
+  css?: string;
+};
 
-/**
- * Take a screenshot of a website
- */
-async function takeScreenshot(target: AllowedWebsites, browser: Browser): Promise<Buffer> {
-  const page = await browser.newPage();
+const TARGETS: Record<string, Target> = {
+  github: {
+    url: "https://github.com/molefrog",
+    waitFor: ".js-calendar-graph",
+    css: `header[role="banner"] { display: none !important; }`,
+  },
+  fira: { url: "https://firaresearch.com" },
+  ficus: { url: "https://ficus.io" },
+};
 
-  // Set zoom level for better content visibility
-  await page.setViewport({
-    width: 1400,
-    height: 860,
-    deviceScaleFactor: 1.5,
-  });
-
-  let targetUrl: string;
-  if (target === "github") {
-    targetUrl = "https://github.com/molefrog";
-  } else if (target === "fira") {
-    targetUrl = "https://firaresearch.com";
-  } else if (target === "ficus") {
-    targetUrl = "https://ficus.io";
-  } else {
-    throw new Error("Invalid target");
-  }
-
-  await page.goto(targetUrl);
-
-  // Wait for the page to load
-  await page.waitForSelector("body", { timeout: 10000 });
-
-  // Hide the GitHub header
-  await page.addStyleTag({
-    content: `
-      /* Hide the GitHub header */
-      header[role="banner"] {
-        display: none !important;
-      }
-    `,
-  });
-
-  if (target === "github") {
-    // wait for the activity to load
-    await page.waitForSelector(".js-calendar-graph", { timeout: 5000 });
-  }
-
-  // Hide scrollbars using Chrome DevTools Protocol (CDP)
-  const client = await page.target().createCDPSession();
-  await client.send("Emulation.setScrollbarsHidden", { hidden: true });
-
-  const screenshotBuffer = await page.screenshot({
-    type: "webp",
-    quality: 85,
-    fullPage: false,
-  });
-
-  await page.close();
-  return screenshotBuffer;
-}
+type Metadata = { time: number };
 
 /**
- * Take a screenshot and create a Response with proper headers
- * Internally manages browser lifecycle
+ * Take a screenshot using a Browser Run Quick Action: a single call,
+ * no browser session to launch and drive from the Worker.
  */
-async function createScreenshotResponse(
-  target: AllowedWebsites,
-  browserEnv: HonoEnv["Bindings"]["BROWSER"]
-): Promise<Response> {
-  const browser = await puppeteer.launch(browserEnv);
-  try {
-    const screenshotBuffer = await takeScreenshot(target, browser);
+async function takeScreenshot(target: Target, browser: BrowserRun): Promise<ArrayBuffer> {
+  const response = await browser.quickAction("screenshot", {
+    url: target.url,
+    viewport: { width: 1400, height: 860, deviceScaleFactor: 1.5 },
+    screenshotOptions: { type: "webp", quality: 85 },
+    gotoOptions: { waitUntil: "load", timeout: 20000 },
+    ...(target.waitFor && { waitForSelector: { selector: target.waitFor, timeout: 5000 } }),
+    addStyleTag: [{ content: `::-webkit-scrollbar { display: none; } ${target.css ?? ""}` }],
+  });
 
-    return new Response(new Uint8Array(screenshotBuffer), {
-      headers: {
-        "content-type": "image/webp",
-        "cache-control": "public, max-age=3600, s-maxage=604800", // 1 hour browser cache, 7 days CDN cache
-        date: new Date().toUTCString(),
-        // Add a custom header with timestamp that won't be modified by CDN
-        "x-screenshot-time": new Date().toISOString(),
-      },
-    });
-  } finally {
-    await browser.close();
+  if (!response.ok) {
+    throw new Error(`Browser Run responded with ${response.status}: ${await response.text()}`);
   }
+
+  return response.arrayBuffer();
 }
 
+function imageResponse(image: ArrayBuffer, time: number): Response {
+  return new Response(image, {
+    headers: {
+      "content-type": "image/webp",
+      "cache-control": "public, max-age=3600, s-maxage=604800", // 1 hour browser cache, 7 days CDN cache
+      // timestamp that won't be modified by CDN
+      "x-screenshot-time": new Date(time).toISOString(),
+    },
+  });
+}
+
+const isStale = (time: number) => Date.now() - time >= REVALIDATION_TIME;
+
+/**
+ * Screenshots are kept in KV (shared by all locations) with the edge cache in front of it.
+ * A stale screenshot is served right away and refreshed in the background, so visitors
+ * only ever wait for the browser when there is no screenshot at all.
+ */
 export async function handleScreenshot(c: Context<HonoEnv>) {
-  const website = c.req.param("website") as AllowedWebsites;
+  const website = c.req.param("website") ?? "";
+  const target = Object.hasOwn(TARGETS, website) ? TARGETS[website] : undefined;
 
-  // Create cache key using the request URL
-  const cacheUrl = new URL(c.req.url);
-  const cache = (caches as any).default;
-
-  /**
-   * Check if a cached response needs revalidation
-   */
-  function needsRevalidation(response: Response): boolean {
-    const timeHeader = response.headers.get("x-screenshot-time");
-
-    if (!timeHeader) {
-      // No timestamp header, needs revalidation
-      return true;
-    }
-
-    const age = Date.now() - new Date(timeHeader).getTime();
-    return age >= REVALIDATION_TIME;
+  if (!target) {
+    return c.text("(ﾉ´ヮ`)ﾉ*: [404]", 404);
   }
 
-  /**
-   * Trigger background revalidation
-   */
-  function triggerRevalidation() {
+  const key = KEY_PREFIX + website;
+  const cache = (caches as any).default;
+  const cacheUrl = new URL(`/screenshot/${website}`, c.req.url).toString();
+
+  const refresh = async () => {
+    const image = await takeScreenshot(target, c.env.BROWSER);
+    const time = Date.now();
+
+    await Promise.all([
+      c.env.KV.put(key, image, { metadata: { time } satisfies Metadata }),
+      cache.put(cacheUrl, imageResponse(image, time)),
+    ]);
+
+    return imageResponse(image, time);
+  };
+
+  // Refresh in the background, unless another request has started one recently
+  const refreshInBackground = () =>
     c.executionCtx.waitUntil(
       (async () => {
         try {
-          const response = await createScreenshotResponse(website, c.env.BROWSER);
-          await cache.put(cacheUrl, response.clone());
-          console.log("Background revalidation completed");
+          const lockKey = `${key}:lock`;
+          if (await c.env.KV.get(lockKey)) return;
+          await c.env.KV.put(lockKey, "1", { expirationTtl: LOCK_TTL });
+
+          await refresh();
         } catch (error) {
           console.error("Background revalidation failed:", error);
         }
-      })()
+      })(),
     );
-  }
 
   try {
-    // Check if screenshot is cached
-    const cachedResponse = await cache.match(cacheUrl);
+    // 1. Edge cache: fastest, but local to one location
+    const cached: Response | undefined = await cache.match(cacheUrl);
+    const cachedTime = Date.parse(cached?.headers.get("x-screenshot-time") ?? "");
 
-    if (cachedResponse) {
-      if (needsRevalidation(cachedResponse)) {
-        console.log("Serving stale cached screenshot, revalidating in background");
-        triggerRevalidation();
-      } else {
-        console.log("Serving fresh cached screenshot");
-      }
-
-      return cachedResponse;
+    if (cached && !isStale(cachedTime)) {
+      return cached;
     }
 
-    // No cached response, take a new screenshot
-    console.log("No cached screenshot found, generating new one");
-    const response = await createScreenshotResponse(website, c.env.BROWSER);
+    // 2. KV: the latest screenshot taken from any location
+    const stored = await c.env.KV.getWithMetadata<Metadata>(key, "arrayBuffer");
+    const storedTime = stored.metadata?.time ?? 0;
 
-    // Store in cache
-    c.executionCtx.waitUntil(cache.put(cacheUrl, response.clone()));
+    if (stored.value) {
+      if (isStale(storedTime)) {
+        refreshInBackground();
+      } else {
+        c.executionCtx.waitUntil(cache.put(cacheUrl, imageResponse(stored.value, storedTime)));
+      }
 
-    return response;
+      return imageResponse(stored.value, storedTime);
+    }
+
+    // The edge cache can outlive the KV entry: stale is still better than waiting
+    if (cached) {
+      refreshInBackground();
+      return cached;
+    }
+
+    // 3. Nothing stored yet, take a new screenshot
+    return await refresh();
   } catch (error) {
     console.error("Screenshot error:", error);
     return c.text(`Failed to capture screenshot ${error}`, 500);

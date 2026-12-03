@@ -1,15 +1,15 @@
 import { KVNamespace } from "@cloudflare/workers-types";
 
-// Browser Worker interface for Puppeteer
-interface BrowserWorker {
-  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+// Browser Run binding, see https://developers.cloudflare.com/browser-run/quick-actions/
+export interface BrowserRun {
+  quickAction(action: "screenshot", options: Record<string, unknown>): Promise<Response>;
 }
 
 // Cloudflare Workers environment bindings
 export interface Bindings {
   ASSETS: any; // Static Assets binding
-  BROWSER: BrowserWorker; // Browser Rendering binding
-  KV: KVNamespace; // KV storage binding (kept for potential future use)
+  BROWSER: BrowserRun; // Browser Run binding
+  KV: KVNamespace; // KV storage binding, stores the latest screenshots
   // Add other bindings here as needed
 }
 
