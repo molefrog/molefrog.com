@@ -44,11 +44,11 @@ export default function Page() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="moi"
-                className="mr-[0.12em] no-underline transition-colors hover:text-ds-accent"
+                className="no-underline transition-colors hover:text-ds-accent"
               >
                 <MoiLogo />
-              </Link>
-              , a collaborative computer for people and their AI agents. It&apos;s a malleable
+              </Link>{" "}
+              — a collaborative computer for people and their AI agents. It&apos;s a malleable
               workspace for creating personal software.
             </p>
             <p>
