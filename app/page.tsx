@@ -34,8 +34,45 @@ export default function Page() {
         <div className="text-ds-gray-800 text-base/relaxed md:text-ds-base/relaxed mb-14 md:mb-16">
           <div className="[&_p]:my-5">
             <p>
-              I&apos;m a design-minded engineer and founder based in Copenhagen. I care about
-              systems that scale, tools that stay simple, and UIs that feel good.
+              I&apos;m a design-minded engineer and founder. I care about systems that scale, tools
+              that stay simple, and UIs that feel good.
+            </p>
+            <p>
+              Right now I&apos;m building{" "}
+              <Link
+                href="https://moi.computer/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="moi"
+                className="inline-block align-baseline no-underline transition-colors hover:text-ds-accent"
+              >
+                <MoiLogo />
+              </Link>
+              , a collaborative computer for people and their AI agents. It&apos;s a malleable
+              workspace for creating personal software.
+            </p>
+            <p>
+              Before that, I co-founded{" "}
+              <Showcase media={{ image: "/screenshot/fira", aspectRatio: 1400 / 860 }}>
+                <Link href="https://firaresearch.com" className="solid-link">
+                  Fira (YC W25)
+                </Link>
+              </Showcase>
+              , an agentic AI analyst for financial research, and{" "}
+              <Showcase media={{ video: resumeBuilderVideo, aspectRatio: 1200 / 768 }}>
+                <Link className="solid-link" href="https://resume.io">
+                  resume.io
+                </Link>
+              </Showcase>
+              , which I led through scaling and acquisition.
+              {/* TODO: add back interactive storytelling with new preview
+              , and{" "}
+              <Showcase media={{ video: domikLtdVideo, aspectRatio: 1460 / 1080 }}>
+                <Link className="solid-link" href="https://domik.ltd/story">
+                  interactive storytelling
+                </Link>
+              </Showcase>
+              */}
             </p>
             <p>
               For over 15 years I&apos;ve been writing code professionally. I maintain{" "}
@@ -82,30 +119,6 @@ export default function Page() {
                 expandBy={3}
                 displayFirst={6}
               />
-            </p>
-            <p>
-              Previously, I co-founded{" "}
-              <Showcase media={{ video: resumeBuilderVideo, aspectRatio: 1200 / 768 }}>
-                <Link className="solid-link" href="https://resume.io">
-                  resume.io
-                </Link>
-              </Showcase>{" "}
-              and led it through scaling and acquisition. More recently, co-founded{" "}
-              <Showcase media={{ image: "/screenshot/fira", aspectRatio: 1400 / 860 }}>
-                <Link href="https://firaresearch.com" className="solid-link">
-                  Fira (YC W25)
-                </Link>
-              </Showcase>
-              , an agentic AI analyst for financial research. Now I&apos;m exploring collaborative
-              software and agentic tooling and building something new.
-              {/* TODO: add back interactive storytelling with new preview
-              , and{" "}
-              <Showcase media={{ video: domikLtdVideo, aspectRatio: 1460 / 1080 }}>
-                <Link className="solid-link" href="https://domik.ltd/story">
-                  interactive storytelling
-                </Link>
-              </Showcase>
-              */}
             </p>
             <p>
               Principles: I believe constraints unlock creativity. Interactivity and collaboration
@@ -227,6 +240,24 @@ const ProjectLink = ({ href, primary, children }: ProjectLinkProps) => (
   >
     {children}
   </a>
+);
+
+const MoiLogo = () => (
+  <svg
+    className="inline-block h-[0.75em] w-auto"
+    viewBox="0 0 296 120"
+    fill="currentColor"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path d="M118.828 38.8294C119.579 39.5796 120 40.597 120 41.6578V119.001C120 119.553 119.552 120.001 119 120.001H85.001C84.4487 120.001 84.001 119.553 84.001 119.001V81C84.001 80.4477 83.5533 80 83.001 80H77.001C76.4487 80 76.001 80.4477 76.001 81V119.001C76.001 119.553 75.5533 120.001 75.001 120.001H45.001C44.4487 120.001 44.001 119.553 44.001 119.001V81C44.001 80.4477 43.5533 80 43.001 80H37.001C36.4487 80 36.001 80.4477 36.001 81V119.001C36.001 119.553 35.5533 120.001 35.001 120.001H1C0.447715 120.001 0 119.553 0 119.001V1.00098C0 0.448691 0.447715 0.000976562 1 0.000976562H78.3431C79.404 0.000976562 80.4214 0.422404 81.1716 1.17255L118.828 38.8294Z" />
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M246.828 38.8284C247.579 39.5785 248 40.596 248 41.6569V78.3432C248 79.404 247.579 80.4214 246.828 81.1716L209.172 118.829C208.421 119.58 207.404 120.001 206.343 120.001H169.657C168.596 120.001 167.579 119.58 166.828 118.829L129.172 81.1725C128.421 80.4224 128 79.405 128 78.3441V41.6578C128 40.5969 128.421 39.5795 129.172 38.8294L166.828 1.17161C167.579 0.421418 168.596 -2.59001e-05 169.657 1.19382e-09L206.343 0.000895663C207.404 0.000921562 208.421 0.422334 209.172 1.17243L246.828 38.8284ZM185.001 40C184.449 40 184.001 40.4477 184.001 41V79C184.001 79.5523 184.449 80 185.001 80H191.001C191.553 80 192.001 79.5523 192.001 79V41C192.001 40.4477 191.553 40 191.001 40H185.001Z"
+    />
+    <path d="M256 1C256 0.447716 256.448 0 257 0H295C295.552 0 296 0.447715 296 1V119C296 119.553 295.552 120 295 120H257C256.448 120 256 119.553 256 119V1Z" />
+  </svg>
 );
 
 const PlayIcon = () => (
