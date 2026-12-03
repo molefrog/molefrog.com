@@ -4,6 +4,8 @@ import { BrowserRun, HonoEnv } from "../types";
 const REVALIDATION_TIME = 60 * 60 * 1000; // 1 hour
 const LOCK_TTL = 120; // seconds, how long one refresh keeps others from starting
 const KEY_PREFIX = "screenshot:v2:";
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY = 10; // seconds
 
 type Target = {
   url: string;
@@ -30,20 +32,30 @@ type Metadata = { time: number };
  * no browser session to launch and drive from the Worker.
  */
 async function takeScreenshot(target: Target, browser: BrowserRun): Promise<ArrayBuffer> {
-  const response = await browser.quickAction("screenshot", {
-    url: target.url,
-    viewport: { width: 1400, height: 860, deviceScaleFactor: 1.5 },
-    screenshotOptions: { type: "webp", quality: 85 },
-    gotoOptions: { waitUntil: "load", timeout: 20000 },
-    ...(target.waitFor && { waitForSelector: { selector: target.waitFor, timeout: 5000 } }),
-    addStyleTag: [{ content: `::-webkit-scrollbar { display: none; } ${target.css ?? ""}` }],
-  });
+  for (let attempt = 1; ; attempt++) {
+    const response = await browser.quickAction("screenshot", {
+      url: target.url,
+      viewport: { width: 1400, height: 860, deviceScaleFactor: 1.5 },
+      screenshotOptions: { type: "webp", quality: 85 },
+      gotoOptions: { waitUntil: "load", timeout: 20000 },
+      ...(target.waitFor && { waitForSelector: { selector: target.waitFor, timeout: 5000 } }),
+      addStyleTag: [{ content: `::-webkit-scrollbar { display: none; } ${target.css ?? ""}` }],
+    });
 
-  if (!response.ok) {
+    if (response.ok) {
+      return response.arrayBuffer();
+    }
+
+    // Quick Actions are rate limited (1 request every 10 seconds on the free plan),
+    // so two cold screenshots in a row need a short wait in between
+    if (response.status === 429 && attempt < MAX_ATTEMPTS) {
+      const retryAfter = Number(response.headers.get("retry-after")) || RETRY_DELAY;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(retryAfter, RETRY_DELAY) * 1000));
+      continue;
+    }
+
     throw new Error(`Browser Run responded with ${response.status}: ${await response.text()}`);
   }
-
-  return response.arrayBuffer();
 }
 
 function imageResponse(image: ArrayBuffer, time: number): Response {
