@@ -44,7 +44,7 @@ export default function Page() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="moi"
-                className="inline-block align-baseline no-underline transition-colors hover:text-ds-accent"
+                className="mr-[0.12em] no-underline transition-colors hover:text-ds-accent"
               >
                 <MoiLogo />
               </Link>
@@ -244,7 +244,7 @@ const ProjectLink = ({ href, primary, children }: ProjectLinkProps) => (
 
 const MoiLogo = () => (
   <svg
-    className="inline-block h-[0.75em] w-auto"
+    className="inline-block h-[0.73em] w-auto align-baseline"
     viewBox="0 0 296 120"
     fill="currentColor"
     xmlns="http://www.w3.org/2000/svg"
