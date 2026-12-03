@@ -44,12 +44,12 @@ export default function Page() {
                 href="https://moi.computer/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="moi"
-                className="no-underline"
+                aria-label="moi computer"
+                className="mr-[0.08em] no-underline"
               >
-                <MoiLogo className="inline-block h-[0.73em] w-auto align-baseline" />
-              </Link>{" "}
-              — a collaborative computer for people and their AI agents. It&apos;s a malleable
+                <MoiLogo className="inline-block h-[0.84em] w-auto align-baseline" />
+              </Link>
+              . It&apos;s a collaborative computer for people and their AI agents: a malleable
               workspace for creating personal software.
             </p>
             <p>
