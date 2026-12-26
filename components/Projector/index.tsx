@@ -26,7 +26,7 @@ export const Projector: React.FC<ProjectorProps> = ({ slides, title }) => {
     // Rapid clicks advance from the pending target until scrolling settles.
     const next = ((scrollingToSlide.current ?? currentSlide) + 1) % slides.length;
     scrollingToSlide.current = next;
-    play("navigate", { emphasis: "subtle", direction: next === 0 ? "back" : "forward" });
+    play("navigate");
     el.scrollTo({
       left: el.clientWidth * next,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",

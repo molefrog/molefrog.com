@@ -2,7 +2,6 @@
 
 import {
   isValidElement,
-  useCallback,
   useRef,
   useEffect,
   useState,
@@ -238,27 +237,23 @@ const Showcase = ({ children, media, prefer = "above" }: ShowcaseProps) => {
     if (isStatic || !pos.isOver) return;
     const timer = window.setTimeout(() => {
       if (hoverScrollY.current === window.scrollY) {
-        play("open", { emphasis: "subtle", volume: 0.5 });
+        play("open", { volume: 0.75 });
       }
     }, PREVIEW_DELAY);
     return () => window.clearTimeout(timer);
   }, [isStatic, pos.isOver]);
 
-  const closeDialog = useCallback(() => {
-    play("close", { emphasis: "subtle" });
-    setStaticDialogOpen(false);
-  }, []);
   const handleBackdropClick = (event: React.MouseEvent) => {
-    if (event.target === event.currentTarget) closeDialog();
+    if (event.target === event.currentTarget) setStaticDialogOpen(false);
   };
   useEffect(() => {
     if (!isStatic || !staticDialogOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeDialog();
+      if (event.key === "Escape") setStaticDialogOpen(false);
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isStatic, staticDialogOpen, closeDialog]);
+  }, [isStatic, staticDialogOpen]);
 
   useLockBodyScroll(isHydrated && isStatic && staticDialogOpen);
 

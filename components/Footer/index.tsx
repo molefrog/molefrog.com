@@ -144,8 +144,7 @@ const Footer = () => (
             href="https://cuelume-site.pages.dev/"
             target="_blank"
             rel="noopener noreferrer"
-            data-cuelume-tap="ready"
-            data-cuelume-emphasis="subtle"
+            data-cuelume-hover="ready"
           >
             Cuelume
           </a>

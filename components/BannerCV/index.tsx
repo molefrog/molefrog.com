@@ -78,7 +78,6 @@ export const BannerCV = ({ resumeSSID }: BannerCVProps) => {
       target="_blank"
       rel="noopener noreferrer"
       data-cuelume-tap
-      data-cuelume-theme="press"
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={(e) => {
