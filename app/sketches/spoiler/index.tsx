@@ -5,7 +5,7 @@ import { play } from "cuelume";
 
 export default function Sketches() {
   const onHiddenChange = (hidden: boolean) => {
-    if (!hidden) play("whisper");
+    if (!hidden) play("open", { emphasis: "subtle" });
   };
 
   return (

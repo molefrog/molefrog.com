@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import Image, { StaticImageData } from "next/image";
 import clsx from "clsx";
 
@@ -16,71 +16,47 @@ interface ProjectorProps {
 
 export const Projector: React.FC<ProjectorProps> = ({ slides, title }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const slidesRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef<number>(0);
-
-  const getCarouselElement = () => {
-    return slidesRef.current?.querySelector("[blossom-carousel]") as HTMLDivElement;
-  };
-
-  useEffect(() => {
-    const el = getCarouselElement();
-    if (!el) return;
-
-    const handleScroll = () => {
-      const slideWidth = el.clientWidth;
-      const scrollLeft = el.scrollLeft;
-
-      const dir = el.scrollLeft - posRef.current > 0 ? "right" : "left";
-
-      const newSlide =
-        dir === "right" ? Math.ceil(scrollLeft / slideWidth) : Math.floor(scrollLeft / slideWidth);
-
-      setCurrentSlide(newSlide);
-      posRef.current = el.scrollLeft;
-    };
-
-    el.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      el.removeEventListener("scroll", handleScroll);
-    };
-  }, [slides.length]);
-
+  const carousel = useRef<React.ComponentRef<typeof BlossomCarousel>>(null);
   const scrollingToSlide = useRef<number | null>(null);
 
-  const scrollToNextSlide = async () => {
-    const el = getCarouselElement();
-    if (!el) return;
+  const scrollToNextSlide = () => {
+    const el = carousel.current?.element;
+    if (!el?.clientWidth || slides.length < 2) return;
 
-    scrollingToSlide.current = ((scrollingToSlide.current ?? currentSlide) + 1) % slides.length;
-
-    play("page");
-
-    const slideWidth = el.clientWidth;
-    const targetScroll = slideWidth * scrollingToSlide.current;
-
+    // Rapid clicks advance from the pending target until scrolling settles.
+    const next = ((scrollingToSlide.current ?? currentSlide) + 1) % slides.length;
+    scrollingToSlide.current = next;
+    play("navigate", { emphasis: "subtle", direction: next === 0 ? "back" : "forward" });
     el.scrollTo({
-      left: targetScroll,
-      behavior: "smooth",
+      left: el.clientWidth * next,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   };
 
   const shouldDisplayProgress = slides.length > 1;
 
   return (
-    <div
-      className="projector"
-      style={{ "--slides-n": slides.length } as React.CSSProperties}
-      ref={slidesRef}
-    >
-      <BlossomCarousel className="projector__slides">
+    <div className="projector" style={{ "--slides-n": slides.length } as React.CSSProperties}>
+      <BlossomCarousel
+        ref={carousel}
+        className="projector__slides"
+        onScroll={({ currentTarget: el }) => {
+          if (!el.clientWidth) return;
+          const position = el.scrollLeft / el.clientWidth;
+          // WebKit versions without scrollend still report the final snap.
+          if (position === scrollingToSlide.current) scrollingToSlide.current = null;
+          setCurrentSlide(Math.max(0, Math.min(Math.round(position), slides.length - 1)));
+        }}
+        onScrollEnd={() => {
+          scrollingToSlide.current = null;
+        }}
+      >
         {slides.slice().map((slide, i) => (
           <div className="projector__slide-step" key={slide.src + String(i)}>
             <button
               type="button"
               className="projector__slide appearance-none border-none p-0 bg-transparent cursor-pointer"
-              onClick={() => scrollToNextSlide()}
+              onClick={scrollToNextSlide}
             >
               <Image
                 className="projector__slide-img"
@@ -98,7 +74,8 @@ export const Projector: React.FC<ProjectorProps> = ({ slides, title }) => {
         <button
           type="button"
           className="projector__progress-control appearance-none border-none p-0 bg-transparent cursor-pointer"
-          onClick={() => scrollToNextSlide()}
+          aria-label="Next slide"
+          onClick={scrollToNextSlide}
         >
           <div
             className="projector__progress"

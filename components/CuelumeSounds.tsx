@@ -9,9 +9,7 @@ import { bind } from "cuelume";
  * work without rebinding.
  */
 export const CuelumeSounds = () => {
-  useEffect(() => {
-    bind();
-  }, []);
+  useEffect(() => bind(), []);
 
   return null;
 };

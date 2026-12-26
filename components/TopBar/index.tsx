@@ -19,16 +19,18 @@ const TopBar = () => {
             <Link
               href="/"
               aria-label="Home"
-              data-cuelume-hover="droplet"
-              data-cuelume-press
-              data-cuelume-release
+              data-cuelume-tap
+              data-cuelume-theme="bubble"
             >
               <MolefrogLogo />
             </Link>
           </div>
 
           {/* Links */}
-          <div className="flex-1 gap-x-3 gap-y-2 flex flex-row flex-wrap items-center order-1 md:order-0">
+          <div
+            className="flex-1 gap-x-3 gap-y-2 flex flex-row flex-wrap items-center order-1 md:order-0"
+            data-cuelume-emphasis="subtle"
+          >
             <Link
               className={clsx(
                 "inline-flex h-9 px-3 rounded-sm items-center text-ds-gray-800 text-sm md:text-base font-medium no-underline cursor-pointer",
@@ -40,7 +42,7 @@ const TopBar = () => {
                 },
               )}
               href="/"
-              data-cuelume-press="tick"
+              data-cuelume-navigate
             >
               About
             </Link>
@@ -55,7 +57,7 @@ const TopBar = () => {
                 },
               )}
               href="/speaking"
-              data-cuelume-press="tick"
+              data-cuelume-navigate
             >
               Speaking
             </Link>
@@ -70,7 +72,7 @@ const TopBar = () => {
                 },
               )}
               href="/sketches"
-              data-cuelume-press="tick"
+              data-cuelume-navigate
             >
               Sketches
             </Link>
@@ -85,7 +87,7 @@ const TopBar = () => {
                 },
               )}
               href="/media"
-              data-cuelume-press="tick"
+              data-cuelume-navigate
             >
               Mentions
             </Link>
@@ -100,7 +102,7 @@ const TopBar = () => {
                 },
               )}
               href="/friends"
-              data-cuelume-press="tick"
+              data-cuelume-navigate
             >
               Friends
             </Link>
@@ -115,7 +117,7 @@ const TopBar = () => {
               target="_blank"
               rel="noopener noreferrer"
               href="https://github.com/molefrog"
-              data-cuelume-press="tick"
+              data-cuelume-tap
             >
               GitHub
             </Link>
@@ -130,7 +132,7 @@ const TopBar = () => {
               target="_blank"
               rel="noopener noreferrer"
               href="https://resume.io/r/vGP2z"
-              data-cuelume-press="tick"
+              data-cuelume-tap
             >
               CV
             </Link>

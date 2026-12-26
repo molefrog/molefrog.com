@@ -77,8 +77,8 @@ export const BannerCV = ({ resumeSSID }: BannerCVProps) => {
       className="group bg-white rounded-md h-16 sm:h-15 px-4 flex items-center cursor-pointer relative overflow-hidden select-none max-w-none sm:max-w-md text-inherit no-underline shadow-[0px_0px_0px_2px_var(--color-ds-gray-200)] z-10 hover:shadow-[0px_0px_0px_2px_var(--color-ds-accent)] [-webkit-touch-callout:none]"
       target="_blank"
       rel="noopener noreferrer"
-      data-cuelume-press
-      data-cuelume-release
+      data-cuelume-tap
+      data-cuelume-theme="press"
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={(e) => {
@@ -91,7 +91,8 @@ export const BannerCV = ({ resumeSSID }: BannerCVProps) => {
       onPointerUp={endHold}
       onPointerCancel={endHold}
       onClick={(e) => {
-        if (performance.now() - heldSince.current <= 250) return; // quick click → follow right away
+        // Keyboard activation has no pointer position or hold duration.
+        if (e.detail === 0 || performance.now() - heldSince.current <= 250) return;
 
         // after a long hold, let the pattern wind down before following the link,
         // and only if the pointer was released over the card
