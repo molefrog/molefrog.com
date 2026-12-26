@@ -19,9 +19,8 @@ const TopBar = () => {
             <Link
               href="/"
               aria-label="Home"
-              data-cuelume-hover="droplet"
-              data-cuelume-press
-              data-cuelume-release
+              data-cuelume-hover="close"
+              data-cuelume-tap
             >
               <MolefrogLogo />
             </Link>
@@ -40,7 +39,7 @@ const TopBar = () => {
                 },
               )}
               href="/"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               About
             </Link>
@@ -55,7 +54,7 @@ const TopBar = () => {
                 },
               )}
               href="/speaking"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               Speaking
             </Link>
@@ -70,7 +69,7 @@ const TopBar = () => {
                 },
               )}
               href="/sketches"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               Sketches
             </Link>
@@ -85,7 +84,7 @@ const TopBar = () => {
                 },
               )}
               href="/media"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               Mentions
             </Link>
@@ -100,7 +99,7 @@ const TopBar = () => {
                 },
               )}
               href="/friends"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               Friends
             </Link>
@@ -115,7 +114,7 @@ const TopBar = () => {
               target="_blank"
               rel="noopener noreferrer"
               href="https://github.com/molefrog"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               GitHub
             </Link>
@@ -130,7 +129,7 @@ const TopBar = () => {
               target="_blank"
               rel="noopener noreferrer"
               href="https://resume.io/r/vGP2z"
-              data-cuelume-press="tick"
+              data-cuelume-navigate="select"
             >
               CV
             </Link>

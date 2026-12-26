@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { bind } from "cuelume";
+import { installClassicSounds } from "./classicSounds";
 
 /**
  * Wires up all `data-cuelume-*` interaction sound attributes across the site.
@@ -10,7 +11,12 @@ import { bind } from "cuelume";
  */
 export const CuelumeSounds = () => {
   useEffect(() => {
-    bind();
+    const restore = installClassicSounds();
+    const unbind = bind();
+    return () => {
+      unbind();
+      restore();
+    };
   }, []);
 
   return null;

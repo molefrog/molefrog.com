@@ -21,6 +21,7 @@ import { play } from "cuelume";
 import WonderingEyes from "../WonderingEyes";
 
 const PREVIEW_W = 480;
+const PREVIEW_DELAY = 150;
 const MARGIN = 12;
 
 type PreferPosition = "above" | "below" | "left" | "right";
@@ -68,36 +69,22 @@ const shouldUseModalDialog = (): boolean => {
 };
 
 const Popover = ({ mousePosition, anchorElement, media, prefer, modal = false }: PopoverProps) => {
-  // "init" | "placeholder" | "loaded"
-  const [loadingState, setLoadingState] = useState<"init" | "placeholder" | "loaded">("init");
-
-  const placeholderTimer = useRef<NodeJS.Timeout | null>(null);
-  const loadedTimer = useRef<NodeJS.Timeout | null>(null);
+  const [loadingState, setLoadingState] = useState<"init" | "placeholder" | "loaded">(
+    modal ? "placeholder" : "init"
+  );
 
   useEffect(() => {
-    if (modal) {
-      setLoadingState("placeholder");
-    } else {
-      placeholderTimer.current = setTimeout(() => setLoadingState("placeholder"), 150);
-    }
-    loadedTimer.current = setTimeout(() => setLoadingState("loaded"), 2000);
+    if (loadingState !== "init") return;
+    const timer = window.setTimeout(() => setLoadingState("placeholder"), PREVIEW_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [loadingState]);
 
-    return () => {
-      if (placeholderTimer.current) clearTimeout(placeholderTimer.current);
-      if (loadedTimer.current) clearTimeout(loadedTimer.current);
-    };
-  }, [modal]);
-
-  // play the cue once the popover becomes visible — the 150ms placeholder
-  // delay doubles as an intent filter for quick mouse passes
-  const isVisible = loadingState !== "init";
   useEffect(() => {
-    if (isVisible) play("whisper");
-  }, [isVisible]);
+    const timer = window.setTimeout(() => setLoadingState("loaded"), 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleResourceLoaded = () => {
-    if (placeholderTimer.current) clearTimeout(placeholderTimer.current);
-    if (loadedTimer.current) clearTimeout(loadedTimer.current);
     setLoadingState("loaded");
   };
 
@@ -202,6 +189,10 @@ const getURLHost = (url: string): string => {
 
 const Showcase = ({ children, media, prefer = "above" }: ShowcaseProps) => {
   const ref = useRef<HTMLElement>(null);
+  const hoverScrollY = useRef<number | null>(null);
+  const cancelHoverCue = () => {
+    hoverScrollY.current = null;
+  };
 
   const [Wrap] = useState(() =>
     memo(function W() {
@@ -212,6 +203,13 @@ const Showcase = ({ children, media, prefer = "above" }: ShowcaseProps) => {
       return (
         <span
           style={{ display: "contents" }}
+          onPointerMove={(event) => {
+            if (event.pointerType === "mouse" && !event.buttons) {
+              hoverScrollY.current = window.scrollY;
+            }
+          }}
+          onPointerLeave={cancelHoverCue}
+          onPointerDown={cancelHoverCue}
           ref={(span) => {
             ref.current = (span?.firstElementChild as HTMLElement | null) ?? null;
           }}
@@ -232,18 +230,31 @@ const Showcase = ({ children, media, prefer = "above" }: ShowcaseProps) => {
   /* Static modal dialog, on mobiles and small screens */
   const isStatic = shouldUseModalDialog();
   const [staticDialogOpen, setStaticDialogOpen] = useState(false);
-  const backdropRef = useRef<HTMLDivElement>(null);
+
+  // Only a real mouse move arms the cue. Scrolling can put a preview under
+  // a stationary pointer, and cached media can load even on a quick pass.
+  useEffect(() => {
+    if (isStatic || !pos.isOver) return;
+    const timer = window.setTimeout(() => {
+      if (hoverScrollY.current === window.scrollY) {
+        play("open", { volume: 0.75 });
+      }
+    }, PREVIEW_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [isStatic, pos.isOver]);
 
   const handleBackdropClick = (event: React.MouseEvent) => {
-    if (event.target === backdropRef.current) {
-      setStaticDialogOpen(false);
-    }
+    if (event.target === event.currentTarget) setStaticDialogOpen(false);
   };
-  const handleBackdropKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") {
-      setStaticDialogOpen(false);
-    }
-  };
+  useEffect(() => {
+    if (!isStatic || !staticDialogOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setStaticDialogOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isStatic, staticDialogOpen]);
+
   useLockBodyScroll(isHydrated && isStatic && staticDialogOpen);
 
   // when in static mode, open the dialog on click
@@ -251,6 +262,7 @@ const Showcase = ({ children, media, prefer = "above" }: ShowcaseProps) => {
     if (isStatic && ref.current) {
       const handleAnchorClick = (event: Event) => {
         event.preventDefault();
+        play("open", { emphasis: "subtle" });
         setStaticDialogOpen(true);
       };
 
@@ -284,10 +296,8 @@ const Showcase = ({ children, media, prefer = "above" }: ShowcaseProps) => {
             {isStatic && staticDialogOpen && (
               <div
                 className="showcase__static-backdrop"
-                ref={backdropRef}
                 role="presentation"
                 onClick={handleBackdropClick}
-                onKeyDown={handleBackdropKeyDown}
               >
                 <Popover modal media={media} />
 

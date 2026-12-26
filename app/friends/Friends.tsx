@@ -180,6 +180,7 @@ function PreviewModal({ profile, onClose }: PreviewModalProps) {
         <motion.div className="relative p-3" layout>
           <button
             className="absolute top-2.5 right-2.5 w-7 h-7 flex appearance-none rounded-full bg-ds-gray-100 border-none items-center justify-center cursor-pointer transition-colors p-0 hover:bg-ds-gray-200"
+            aria-label="Close profile"
             onClick={onClose}
           >
             <XMark className="w-4 h-4" strokeWidth={2} />
@@ -258,8 +259,7 @@ export default function Friends() {
                       transition={{ duration: 0.3, type: "spring", bounce: 0.1 }}
                       type="button"
                       whileTap={{ y: 2 }}
-                      data-cuelume-press
-                      data-cuelume-release
+                      data-cuelume-tap
                     >
                       <motion.div
                         className="flex items-center p-1.5"
